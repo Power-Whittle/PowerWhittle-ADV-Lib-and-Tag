@@ -188,6 +188,15 @@ impl Ops {
         self.recogniser.size()
     }
 
+    /// The model's scale and bias (see [`crate::talk::ready`]), and the threshold set.
+    pub fn reading(&self) -> (f32, f32, f32) {
+        (
+            self.recogniser.scale,
+            self.recogniser.bias,
+            self.pick.threshold,
+        )
+    }
+
     /// How many numbers a vector holds.
     pub fn length(&self) -> usize {
         self.vectors.first().map_or(0, Vec::len)

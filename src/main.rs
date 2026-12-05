@@ -65,7 +65,14 @@ fn serve(dir: &Path, cache: &Path) -> Result<(), String> {
             .and_then(|()| out.flush())
             .map_err(|e| format!("PowerWhittle stopped listening: {e}"))
     };
-    say(talk::ready(ops.size(), ops.length()))?;
+    let (scale, bias, threshold) = ops.reading();
+    say(talk::ready(
+        ops.size(),
+        ops.length(),
+        scale,
+        bias,
+        threshold,
+    ))?;
     for line in std::io::stdin().lock().lines() {
         let line = line.map_err(|e| format!("could not read a request: {e}"))?;
         let answer = match talk::request(&line) {
