@@ -1,0 +1,25 @@
+[package]
+name = "powerwhittle-adv-lib-tag"
+description = "ADV-Lib and Tag add-on for PowerWhittle: picture recognition (SigLIP 2, Apache 2.0) that suggests tags for Library files and finds them by meaning. PowerWhittle runs it behind its Library; it never runs on its own"
+version = "0.1.0"
+edition = "2024"
+license-file = "LICENSE"
+publish = false
+
+[[bin]]
+name = "powerwhittle-adv-lib-tag"
+path = "src/main.rs"
+
+[dependencies]
+# pure Rust, CPU, no Python or native libraries to install (as the Depth add-on)
+candle-core = "0.11"
+candle-nn = "0.11"
+candle-transformers = "0.11"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+serde_json = "1"
+# fancy-regex instead of onig: no C library to build
+tokenizers = { version = "0.23", default-features = false, features = ["fancy-regex"] }
+
+[profile.release]
+strip = true
+lto = "thin"

@@ -1,0 +1,10 @@
+# How each word is put to the picture model. Every line is one phrasing; "{}" is replaced
+# by the word's phrase. A word's score is the average over all phrasings.
+#
+# These phrasings are scaffolding for the model only. They are never shown and never become
+# tags: a tag names what a piece shows, never what it is made of.
+a carved wooden relief of {}.
+a relief carving of {}.
+a sculpted panel showing {}.
+a grey plaster cast of {}.
+an image depicting {}.
