@@ -8,8 +8,8 @@
 //! ```
 //!
 //! The first line out is `{"ready":true,...}` once the model is loaded (see [`ready`]).
-//! A request that fails
-//! answers `{"error":"..."}`, in words for the person, and the program carries on.
+//! A request that fails answers `{"error":"..."}`, in words for the person, and the
+//! program carries on.
 
 use serde_json::{Value, json};
 
