@@ -14,6 +14,7 @@
 ~blank = a blank flat panel | an empty plain surface
 abstract pattern = an abstract pattern | a geometric pattern
 decorative border = a decorative border | an ornamental frame | a moulding
+picture frame = a picture frame | a photo frame
 lettering = lettering | words and letters | a name sign
 ornament = an ornament | a scroll and leaf ornament | an acanthus ornament
 celtic knot = a celtic knot | interlaced knotwork
