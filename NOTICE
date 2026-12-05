@@ -1,0 +1,8 @@
+ADV-Lib and Tag add-on for PowerWhittle
+Copyright 2026 Matthew (NoobyNull). The program is under LICENSE.
+
+The picture model files shipped beside it (siglip2-base-384.safetensors,
+siglip2-tokenizer.json, siglip2-config.json) are Google's SigLIP 2 base, patch 16, 384 px
+(https://huggingface.co/google/siglip2-base-patch16-384), licensed under the Apache License,
+Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0). The weights are converted from
+32-bit to 16-bit numbers; nothing else is changed.
