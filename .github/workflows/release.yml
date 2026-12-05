@@ -1,0 +1,156 @@
+# Checks every push, and publishes a release when a v* tag is pushed (or "Run workflow"):
+#   adv-lib-tag-linux-x86_64.zip, adv-lib-tag-windows-x86_64.zip   the program and its word lists
+#   adv-lib-tag-macos-aarch64.zip, adv-lib-tag-macos-x86_64.zip    Apple Silicon and Intel Macs
+#   siglip2-base-384.safetensors, siglip2-tokenizer.json           the picture model, once for all
+# The model is Google's SigLIP 2 base (Apache 2.0), fetched from Hugging Face at a fixed
+# checksum and halved to 16-bit by the program itself (no Python).
+# Published unsigned: PowerWhittle's "Sign add-ons" workflow (Power-Whittle/PowerWhittle,
+# .github/workflows/sign-addons.yml) signs each file with PowerWhittle's release key within the
+# hour, so Gadgets > Add-ons installs it as official. This repository holds no key.
+name: ADV-Lib and Tag add-on
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  MODEL: https://huggingface.co/google/siglip2-base-patch16-384/resolve/main
+  MODEL_SHA256: ed72c0ace85020ae610fc817c2538b9cae5a477b012a50859c60af5b3ad30857
+  TOKENIZER_SHA256: cb9140fae3ac5122c972d37adf83e1248471a38147ad76f8215c8872c6fd8322
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
+
+  build:
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    needs: check
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # 22.04 keeps the program runnable on older glibc distributions
+          - os: ubuntu-22.04
+            name: linux-x86_64
+            exe: powerwhittle-adv-lib-tag
+          - os: windows-latest
+            name: windows-x86_64
+            exe: powerwhittle-adv-lib-tag.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release
+      - name: Zip
+        shell: bash
+        run: |
+          mkdir -p out pack
+          cp addon.toml README.md LICENSE NOTICE data/* "target/release/${{ matrix.exe }}" pack/
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            (cd pack && 7z a -tzip "../out/adv-lib-tag-${{ matrix.name }}.zip" .)
+          else
+            (cd pack && zip -r "../out/adv-lib-tag-${{ matrix.name }}.zip" .)
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: adv-lib-tag-${{ matrix.name }}
+          path: out/*
+
+  # The picture model: fetched, checked, halved. Built once, beside every zip.
+  model:
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release
+      - name: Fetch, check and halve
+        run: |
+          mkdir -p fetched out
+          curl -fsSL --retry 4 -o fetched/model.safetensors "$MODEL/model.safetensors"
+          curl -fsSL --retry 4 -o fetched/tokenizer.json "$MODEL/tokenizer.json"
+          echo "$MODEL_SHA256  fetched/model.safetensors" | sha256sum -c
+          echo "$TOKENIZER_SHA256  fetched/tokenizer.json" | sha256sum -c
+          target/release/powerwhittle-adv-lib-tag convert fetched/model.safetensors out/siglip2-base-384.safetensors
+          cp fetched/tokenizer.json out/siglip2-tokenizer.json
+          ls -l out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: adv-lib-tag-model
+          path: out/*
+
+  # Macs on their own, so a cancelled macOS job never holds back Linux and Windows. Run the
+  # workflow again later and publish adds the Mac zips to the same release.
+  build-macos:
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    needs: check
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+      - name: Build and zip
+        run: |
+          mkdir -p out
+          for arch in aarch64 x86_64; do
+            cargo build --release --target "$arch-apple-darwin"
+            rm -rf pack && mkdir pack
+            cp addon.toml README.md LICENSE NOTICE data/* "target/$arch-apple-darwin/release/powerwhittle-adv-lib-tag" pack/
+            (cd pack && zip -r "../out/adv-lib-tag-macos-$arch.zip" .)
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: adv-lib-tag-macos
+          path: out/*
+
+  publish:
+    if: always() && needs.build.result == 'success' && needs.model.result == 'success'
+    needs: [build, model, build-macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' addon.toml)
+          if gh release view "v$version" >/dev/null 2>&1; then
+            gh release upload "v$version" out/* --clobber
+            # a file replaced loses its old signature, so Sign add-ons signs the new one
+            for f in out/*; do
+              gh release delete-asset "v$version" "$(basename "$f").minisig" --yes 2>/dev/null || true
+            done
+          else
+            gh release create "v$version" out/* --title "ADV-Lib and Tag add-on $version" \
+              --notes "Suggests tags for PowerWhittle Library files from their pictures, and finds files by meaning. Install it from PowerWhittle: Gadgets > Add-ons. Signed by PowerWhittle within the hour of publishing."
+          fi
+      - name: Say when the Mac zip is missing
+        if: needs.build-macos.result != 'success'
+        run: echo "::warning::The Mac build did not finish (${{ needs.build-macos.result }}), so this release has no Mac zips yet. Run the workflow again to add them."

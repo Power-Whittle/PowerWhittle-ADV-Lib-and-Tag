@@ -1,0 +1,220 @@
+# The subjects the picture model can suggest as tags. One subject a line:
+#
+#   tag = phrase | another phrase
+#
+# The tag (left) is what is suggested. The phrases (right) are what the model is shown, each
+# phrasing in templates.txt around each phrase; with no phrases the tag itself is used.
+# A line starting with "~" is scored but never suggested: it stops a subject being forced on
+# a picture that shows none of them.
+#
+# Tags name what a piece SHOWS, never what it is made of: no relief, carving, wood, plaster,
+# colour or finish words.
+
+# Catch-alls
+~blank = a blank flat panel | an empty plain surface
+abstract pattern = an abstract pattern | a geometric pattern
+decorative border = a decorative border | an ornamental frame | a moulding
+lettering = lettering | words and letters | a name sign
+ornament = an ornament | a scroll and leaf ornament | an acanthus ornament
+celtic knot = a celtic knot | interlaced knotwork
+mandala = a mandala
+rosette = a rosette
+
+# Animals
+eagle = an eagle | a bald eagle
+owl = an owl
+hawk = a hawk | a falcon
+bird = a bird | a songbird
+hummingbird = a hummingbird
+duck = a duck
+goose = a goose
+rooster = a rooster | a chicken
+turkey = a turkey
+parrot = a parrot
+peacock = a peacock
+swan = a swan
+dove = a dove
+deer = a deer | a stag | a buck with antlers
+elk = an elk | a moose
+bear = a bear | a grizzly bear
+wolf = a wolf | a howling wolf
+fox = a fox
+horse = a horse | a running horse
+unicorn = a unicorn
+bull = a bull | a longhorn
+cow = a cow
+pig = a pig
+sheep = a sheep | a ram
+goat = a goat
+dog = a dog | a puppy
+cat = a cat | a kitten
+lion = a lion
+tiger = a tiger
+elephant = an elephant
+giraffe = a giraffe
+monkey = a monkey | an ape
+rabbit = a rabbit | a bunny
+squirrel = a squirrel
+bison = a bison | a buffalo
+fish = a fish | a trout | a bass
+shark = a shark
+whale = a whale
+dolphin = a dolphin
+octopus = an octopus
+turtle = a turtle
+frog = a frog
+snake = a snake
+lizard = a lizard | a gecko
+dragon = a dragon
+butterfly = a butterfly
+bee = a bee
+dinosaur = a dinosaur
+phoenix = a phoenix
+griffin = a griffin
+
+# People and figures
+portrait = a portrait | a face
+woman = a woman
+man = a man
+child = a child
+baby = a baby
+angel = an angel
+fairy = a fairy
+mermaid = a mermaid
+knight = a knight in armour
+soldier = a soldier
+cowboy = a cowboy
+native american = a native american chief | a feathered headdress
+firefighter = a firefighter | a fireman
+police = a police officer | a police badge
+viking = a viking
+pirate = a pirate
+santa claus = santa claus | father christmas
+snowman = a snowman
+skull = a skull
+skeleton = a skeleton
+hand = a hand | praying hands
+couple = a couple | two people embracing
+
+# Religious
+cross = a cross | a crucifix
+jesus = jesus | christ
+virgin mary = the virgin mary | madonna and child
+saint = a saint
+last supper = the last supper
+nativity = a nativity scene
+star of david = a star of david
+buddha = buddha
+church = a church | a chapel
+
+# Holidays and occasions
+christmas = christmas | a christmas scene
+christmas tree = a christmas tree
+reindeer = a reindeer
+halloween = halloween | a halloween scene
+pumpkin = a pumpkin | a jack o lantern
+easter = easter | an easter egg
+thanksgiving = thanksgiving
+valentine = a valentine
+heart = a heart
+wedding = a wedding | wedding rings
+birthday = a birthday cake
+fourth of july = fourth of july | fireworks
+
+# Military, service and flags
+american flag = an american flag | stars and stripes
+flag = a flag
+military = a military emblem | a military badge
+army = a us army emblem
+navy = a us navy emblem | an anchor emblem
+marines = a us marine corps emblem
+air force = a us air force emblem
+badge = a badge | an emblem | a crest
+coat of arms = a coat of arms | a heraldic shield
+shield = a shield
+sword = a sword | crossed swords
+gun = a gun | a rifle
+eagle and flag = an eagle with a flag
+
+# Sports and hobbies
+football = american football | a football helmet
+baseball = baseball | a baseball bat and ball
+basketball = basketball
+soccer = soccer | a soccer ball
+golf = golf | a golfer
+hockey = ice hockey
+fishing = fishing | a fisherman
+hunting = hunting | a hunter
+camping = camping | a tent and campfire
+music = music | musical notes
+guitar = a guitar
+piano = a piano
+car = a car | a classic car
+truck = a truck
+motorcycle = a motorcycle
+tractor = a tractor
+train = a train | a locomotive
+airplane = an airplane | an aircraft
+ship = a ship | a sailing ship
+boat = a boat
+bicycle = a bicycle
+
+# Nature and places
+tree = a tree | an oak tree
+forest = a forest | woods
+mountain = mountains | a mountain landscape
+lake = a lake | a river
+waterfall = a waterfall
+ocean = the ocean | waves
+beach = a beach | a palm tree
+sun = the sun | a sunburst
+moon = the moon | a crescent moon
+star = a star
+landscape = a landscape | a scenic view
+cabin = a log cabin
+house = a house
+barn = a barn | a farm
+lighthouse = a lighthouse
+bridge = a bridge
+castle = a castle
+windmill = a windmill
+city = a city skyline | buildings
+
+# Plants and food
+flower = a flower | a bouquet of flowers
+rose = a rose
+sunflower = a sunflower
+lily = a lily | a lotus
+tulip = a tulip
+daisy = a daisy
+leaf = a leaf | leaves
+vine = a vine | grapevine
+grapes = grapes
+fruit = fruit | a fruit bowl
+wheat = wheat | sheaves of wheat
+cactus = a cactus
+mushroom = a mushroom
+coffee = coffee | a coffee cup
+wine = wine | a wine bottle
+beer = beer | a beer mug
+
+# Objects and symbols
+anchor = an anchor
+compass = a compass rose
+clock = a clock
+key = a key
+horseshoe = a horseshoe
+tools = tools | a hammer and wrench
+crown = a crown
+tree of life = the tree of life
+yin yang = a yin yang symbol
+dreamcatcher = a dreamcatcher
+feather = a feather
+fleur de lis = a fleur de lis
+paw print = a paw print
+map = a map
+globe = a globe
+book = a book
+candle = a candle
+bell = a bell
+mask = a mask
